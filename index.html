@@ -75,6 +75,22 @@ pre.msg{background:#fff;border:1px solid #e6ebf1;border-radius:14px;padding:14px
 .meta{font-size:12px;color:#98a2b3;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px}
 .bar{position:sticky;bottom:0;margin:auto -16px 0;background:rgba(247,249,251,.97);backdrop-filter:blur(8px);border-top:1px solid #e4e8ee;padding:11px 16px calc(11px + env(safe-area-inset-bottom));display:flex;gap:9px;z-index:30}
 .bar .btn{flex:1}
+.datebar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e6ebf1;border-radius:14px;padding:8px 10px;margin-bottom:10px}
+.datebar .nav{width:36px;height:36px;border-radius:10px;border:1px solid #e4e8ee;background:#fff;color:#0f766e;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;padding:0 0 3px}
+.datebar .nav:disabled{opacity:.28;cursor:default}
+.datelabel{flex:1;text-align:center;line-height:1.25;min-width:0}
+.datelabel .d1{font-size:15px;font-weight:700}
+.datelabel .d2{font-size:11.5px;color:#667085;margin-top:1px}
+.grp{display:flex;align-items:center;gap:8px;margin:16px 0 8px}
+.grp .gname{font-size:13.5px;font-weight:700}
+.grp .gcount{font-size:11.5px;font-weight:600;color:#475467;background:#e9eef4;border-radius:999px;padding:2px 9px}
+.grp .gadd{margin-inline-start:auto;width:30px;height:30px;border-radius:9px;border:1px solid #cfe3e0;background:#f0faf8;color:#0f766e;font-size:19px;line-height:1;cursor:pointer;padding:0 0 2px}
+.gempty{font-size:12.5px;color:#98a2b3;padding:2px 2px 6px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:12px 8px;border-radius:11px;border:1px solid #d6dde6;background:#fff;font-family:inherit;font-size:15px;font-weight:600;color:#475467;cursor:pointer}
+.seg button.on{background:#0f766e;border-color:#0f766e;color:#fff}
+.daterow{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;align-items:end}
+input[type=date]{font-family:inherit;min-width:0;width:100%;padding:12px;border-radius:12px;border:1px solid #d6dde6;font-size:16px;background:#fff}
 #toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(12px);background:#0f1b2d;color:#fff;font-size:14px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:60;white-space:nowrap}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .note{font-size:12px;color:#667085;line-height:1.5;margin:10px 0 16px}
@@ -99,11 +115,16 @@ pre.msg{background:#fff;border:1px solid #e6ebf1;border-radius:14px;padding:14px
         <h2>الشفت</h2>
         <span class="count" id="count">0 مريض</span>
       </div>
+      <div class="datebar">
+        <button class="nav" id="btnPrev" aria-label="اليوم السابق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="datelabel"><div class="d1" id="dLabel">—</div><div class="d2" id="dSub">—</div></div>
+        <button class="nav" id="btnNext" aria-label="اليوم التالي"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
       <input class="search" id="search" placeholder="دوّر بالاسم أو رقم الملف أو السرير" autocomplete="off">
-      <div class="note" style="margin:0 0 12px">البيانات بتتخزن على الموبايل نفسه بس. مفيش سيرفر ومفيش نت.</div>
-      <div id="cards"></div>
+      <div class="note" style="margin:0 0 10px">البيانات بتتخزن على الموبايل نفسه بس. مفيش سيرفر ومفيش نت.</div>
+      <div id="groups"></div>
       <div class="empty" id="empty" hidden>
-        <b>مفيش مرضى لسه</b>
+        <b>مفيش مرضى في اليوم ده</b>
         اضغط "مريض جديد" واكتب البيانات، وهيطلعلك المسدج جاهز للنسخ.
       </div>
       <div class="bar">
@@ -116,6 +137,21 @@ pre.msg{background:#fff;border:1px solid #e6ebf1;border-radius:14px;padding:14px
       <div class="row-between">
         <h2 id="formTitle">مريض جديد</h2>
         <span class="count" id="formState">مسودة</span>
+      </div>
+
+      <div class="sect">التاريخ والشفت</div>
+      <div class="daterow" style="margin-bottom:16px">
+        <div class="field" style="margin:0">
+          <label for="f-date">التاريخ</label>
+          <input type="date" id="f-date">
+        </div>
+        <div class="field" style="margin:0">
+          <label>الشفت</label>
+          <div class="seg" id="f-shift">
+            <button type="button" data-s="am">صباحي</button>
+            <button type="button" data-s="pm">ليلي</button>
+          </div>
+        </div>
       </div>
 
       <div class="sect">بيانات المريض</div>
@@ -258,7 +294,7 @@ $('btnBack').addEventListener('click',function(){
 
 /* ---------- patient model ---------- */
 function emptyPatient(){
-  return {id:null,name:'',pid:'',location:'',age:'',sex:'',dx:'',pmh:'',co:'',oe:'',course:'',support:'',abg:'',labs:'',imaging:'',mx:[{t:'',u:false}],planned:'',updatedAt:0};
+  return {id:null,date:todayISO(),shift:shiftNow(),name:'',pid:'',location:'',age:'',sex:'',dx:'',pmh:'',co:'',oe:'',course:'',support:'',abg:'',labs:'',imaging:'',mx:[{t:'',u:false}],planned:'',updatedAt:0};
 }
 function getPatient(id){for(var i=0;i<state.patients.length;i++){if(state.patients[i].id===id)return state.patients[i];}return null;}
 function unclearCount(p){var n=0;(p.mx||[]).forEach(function(m){if(m.u&&m.t&&m.t.trim())n++;});return n;}
@@ -268,57 +304,92 @@ function statusOf(p){
   return {cls:'ok',txt:'جاهز'};
 }
 
-/* ---------- list ---------- */
-function renderList(){
-  var q=($('search').value||'').trim().toLowerCase();
-  var arr=state.patients.slice().sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
-  if(q){arr=arr.filter(function(p){return [p.name,p.pid,p.location,p.dx].join(' ').toLowerCase().indexOf(q)>-1;});}
-  var box=$('cards');box.innerHTML='';
-  arr.forEach(function(p){
-    var st=statusOf(p);
-    var meta=[];
-    if(p.pid)meta.push(p.pid);
-    if(p.age)meta.push(p.age+'y');
-    if(p.sex)meta.push(p.sex);
-    var d=document.createElement('div');
-    d.className='card';
-    d.innerHTML='<div class="top"><div class="who"><div class="nm">'+esc(p.name||'بدون اسم')+'</div>'+
-      '<div class="meta">'+esc(meta.join(' · ')||'—')+'</div></div>'+
-      (p.location?'<span class="chip bed">'+esc(p.location)+'</span>':'')+
-      '<span class="chip '+st.cls+'">'+st.txt+'</span></div>'+
-      (p.dx?'<div class="dx">'+esc(p.dx)+'</div>':'')+
-      '<div class="acts"><button class="btn primary" data-act="msg">المسدج</button>'+
-      '<button class="btn" data-act="edit">تعديل</button>'+
-      '<button class="btn danger" data-act="del">حذف</button></div>';
-    d.addEventListener('click',function(ev){
-      var b=ev.target.closest('[data-act]');if(!b)return;
-      var act=b.getAttribute('data-act');
-      if(act==='edit')openForm(p.id);
-      else if(act==='msg')openPreview(p.id);
-      else if(act==='del'){
-        if(confirm('تحذف '+(p.name||'المريض')+'؟ البيانات هتتشال من الموبايل.')){
-          state.patients=state.patients.filter(function(x){return x.id!==p.id;});persist();renderList();toast('اتحذف');
-        }
-      }
-    });
-    box.appendChild(d);
+/* ---------- dates & shifts ---------- */
+var SHIFTS=[{k:'am',n:'صباحي'},{k:'pm',n:'ليلي'}];
+function pad2(n){return (n<10?'0':'')+n;}
+function isoOf(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function todayISO(){return isoOf(new Date());}
+function shiftNow(){var h=new Date().getHours();return (h>=8&&h<20)?'am':'pm';}
+var viewDate=todayISO();
+function dayLabel(iso){
+  var d=new Date(iso+'T00:00:00'),t=todayISO(),y=new Date();y.setDate(y.getDate()-1);
+  var d1=d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
+  var d2=d.toLocaleDateString('ar-EG',{weekday:'long'});
+  if(iso===t)d2+=' · النهاردة';else if(iso===isoOf(y))d2+=' · إمبارح';
+  return {d1:d1,d2:d2,y:d.getFullYear()};
+}
+function cardEl(p){
+  var st=statusOf(p),meta=[];
+  if(p.pid)meta.push(p.pid);
+  if(p.age)meta.push(p.age+'y');
+  if(p.sex)meta.push(p.sex);
+  var d=document.createElement('div');d.className='card';
+  d.innerHTML='<div class="top"><div class="who"><div class="nm">'+esc(p.name||'بدون اسم')+'</div>'+
+    '<div class="meta">'+esc(meta.join(' · ')||'—')+'</div></div>'+
+    (p.location?'<span class="chip bed">'+esc(p.location)+'</span>':'')+
+    '<span class="chip '+st.cls+'">'+st.txt+'</span></div>'+
+    (p.dx?'<div class="dx">'+esc(p.dx)+'</div>':'')+
+    '<div class="acts"><button class="btn primary" data-act="msg">المسدج</button>'+
+    '<button class="btn" data-act="edit">تعديل</button>'+
+    '<button class="btn danger" data-act="del">حذف</button></div>';
+  d.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-act]');if(!b)return;
+    var act=b.getAttribute('data-act');
+    if(act==='edit')openForm(p.id);
+    else if(act==='msg')openPreview(p.id);
+    else if(act==='del'&&confirm('تحذف '+(p.name||'المريض')+'؟ البيانات هتتشال من الموبايل.')){
+      state.patients=state.patients.filter(function(x){return x.id!==p.id;});persist();renderList();toast('اتحذف');
+    }
   });
-  $('count').textContent=state.patients.length+' مريض';
-  $('empty').hidden=state.patients.length>0;
+  return d;
+}
+function renderList(){
+  var lab=dayLabel(viewDate);
+  $('dLabel').textContent=lab.d1+' '+lab.y;
+  $('dSub').textContent=lab.d2;
+  $('btnNext').disabled=(viewDate>=todayISO());
+  var q=($('search').value||'').trim().toLowerCase();
+  var day=state.patients.filter(function(p){return (p.date||todayISO())===viewDate;});
+  $('count').textContent=day.length+' مريض';
+  var box=$('groups');box.innerHTML='';
+  SHIFTS.forEach(function(sh){
+    var list=day.filter(function(p){return (p.shift||'am')===sh.k;})
+      .filter(function(p){return !q||[p.name,p.pid,p.location,p.dx].join(' ').toLowerCase().indexOf(q)>-1;})
+      .sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
+    var h=document.createElement('div');h.className='grp';
+    h.innerHTML='<span class="gname">'+sh.n+'</span><span class="gcount">'+list.length+'</span>'+
+      '<button class="gadd" data-shift="'+sh.k+'" aria-label="مريض جديد '+sh.n+'">+</button>';
+    box.appendChild(h);
+    if(!list.length){var e=document.createElement('div');e.className='gempty';e.textContent='مفيش مرضى في الشفت ده';box.appendChild(e);}
+    list.forEach(function(p){box.appendChild(cardEl(p));});
+  });
 }
 $('search').addEventListener('input',renderList);
+$('btnPrev').addEventListener('click',function(){var d=new Date(viewDate+'T00:00:00');d.setDate(d.getDate()-1);viewDate=isoOf(d);renderList();});
+$('btnNext').addEventListener('click',function(){if(viewDate>=todayISO())return;var d=new Date(viewDate+'T00:00:00');d.setDate(d.getDate()+1);viewDate=isoOf(d);renderList();});
+$('groups').addEventListener('click',function(ev){var b=ev.target.closest('[data-shift]');if(b)openForm(null,viewDate,b.getAttribute('data-shift'));});
 
 /* ---------- form ---------- */
 var FIELDS=['name','pid','location','age','sex','dx','pmh','co','oe','course','support','abg','labs','imaging','planned'];
+var curShift='am';
+function setShift(k){
+  curShift=(k==='pm')?'pm':'am';
+  Array.prototype.forEach.call(document.querySelectorAll('#f-shift button'),function(b){
+    b.classList.toggle('on',b.getAttribute('data-s')===curShift);
+  });
+}
+$('f-shift').addEventListener('click',function(ev){var b=ev.target.closest('[data-s]');if(b)setShift(b.getAttribute('data-s'));});
 function fillForm(p){
   FIELDS.forEach(function(k){var el=$('f-'+k);if(el)el.value=p[k]||'';});
+  $('f-date').value=p.date||todayISO();
+  setShift(p.shift||'am');
   renderMx(p.mx&&p.mx.length?p.mx:[{t:'',u:false}]);
   $('formTitle').textContent=p.id?'تعديل بيانات':'مريض جديد';
   $('formState').textContent=(p.name||'').trim()||'مسودة';
 }
-function openForm(id){
+function openForm(id,date,shift){
   var p=id?getPatient(id):null;
-  if(!p)p=emptyPatient();
+  if(!p){p=emptyPatient();p.date=date||viewDate;p.shift=shift||((viewDate===todayISO())?shiftNow():'am');}
   currentId=p.id||null;
   fillForm(p);
   show('form');
@@ -328,6 +399,8 @@ function readForm(){
   var p=currentId?getPatient(currentId):null;
   if(!p){p=emptyPatient();}
   FIELDS.forEach(function(k){p[k]=($('f-'+k).value||'').trim();});
+  p.date=$('f-date').value||todayISO();
+  p.shift=curShift;
   p.mx=readMx();
   p.updatedAt=Date.now();
   return p;
@@ -381,12 +454,13 @@ function commit(goPreview){
   if(!persist())return null;
   currentId=p.id;
   $('formState').textContent=p.name||'مسودة';
+  viewDate=p.date;
   if(goPreview){openPreview(p.id);}else{renderList();show('list');toast('اتحفظ');}
   return p;
 }
 $('btnSave').addEventListener('click',function(){commit(false);});
 $('btnBuild').addEventListener('click',function(){commit(true);});
-$('btnNew').addEventListener('click',function(){openForm(null);});
+$('btnNew').addEventListener('click',function(){openForm(null,viewDate,viewDate===todayISO()?shiftNow():'am');});
 
 /* ---------- message ---------- */
 function buildMessage(p){
@@ -444,6 +518,7 @@ $('btnCopy').addEventListener('click',function(){
 });
 
 /* ---------- init ---------- */
+state.patients.forEach(function(p){if(!p.date)p.date=todayISO();if(!p.shift)p.shift='am';});
 renderList();
 show('list');
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){

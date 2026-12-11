@@ -43,6 +43,7 @@ h2{font-size:19px;margin:0;font-weight:700}
 .chip.warn{background:#fef0c7;color:#93370d}
 .chip.miss{background:#fee4e2;color:#b42318}
 .chip.bed{background:#eef4ff;color:#3538cd;font-weight:600}
+.chip.demo{background:#f2f4f7;color:#475467;font-weight:700;border:1px dashed #cbd2da}
 .card .acts{display:flex;gap:8px;margin-top:11px;padding-top:11px;border-top:1px solid #f0f2f5}
 .btn{font-family:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:9px 12px;border:1px solid #d0d7de;background:#fff;color:#0f1b2d;cursor:pointer}
 .btn.primary{background:#0f766e;border-color:#0f766e;color:#fff}
@@ -182,6 +183,7 @@ table.dtbl td{color:#101828;white-space:normal}
       <input class="search" id="search" placeholder="دوّر بالاسم أو رقم الملف أو السرير" autocomplete="off">
       <div class="note" style="margin:0 0 10px">البيانات بتتخزن على الموبايل نفسه بس. مفيش سيرفر ومفيش نت.</div>
       <div id="groups"></div>
+      <button class="btn ghost" id="btnDelDemo" type="button" style="width:100%;margin:4px 0 14px" hidden></button>
       <div class="empty" id="empty" hidden>
         <b>مفيش مرضى في اليوم ده</b>
         اضغط "مريض جديد" واكتب البيانات، وهيطلعلك المسدج جاهز للنسخ.
@@ -453,6 +455,7 @@ function cardEl(p){
   d.innerHTML='<div class="top"><div class="who"><div class="nm">'+esc(p.name||'بدون اسم')+'</div>'+
     '<div class="meta">'+esc(meta.join(' · ')||'—')+'</div></div>'+
     (p.location?'<span class="chip bed">'+esc(p.location)+'</span>':'')+
+    (p.demo?'<span class="chip demo">مثال</span>':'')+
     '<span class="chip '+st.cls+'">'+st.txt+'</span></div>'+
     (p.dx?'<div class="dx">'+esc(p.dx)+'</div>':'')+
     '<div class="acts"><button class="btn primary" data-act="msg">المسدج</button>'+
@@ -478,6 +481,7 @@ function renderList(){
   var day=state.patients.filter(function(p){return (p.date||todayISO())===viewDate;});
   $('count').textContent=day.length+' مريض';
   var box=$('groups');box.innerHTML='';
+  syncDemoBtn();
   SHIFTS.forEach(function(sh){
     var list=day.filter(function(p){return (p.shift||'am')===sh.k;})
       .filter(function(p){return !q||[p.name,p.pid,p.location,p.dx].join(' ').toLowerCase().indexOf(q)>-1;})
@@ -490,6 +494,17 @@ function renderList(){
     list.forEach(function(p){box.appendChild(cardEl(p));});
   });
 }
+function syncDemoBtn(){
+  var n=demoCount();var b=$('btnDelDemo');
+  b.hidden=(n===0);
+  b.textContent='امسح المرضى الأمثلة ('+n+')';
+}
+$('btnDelDemo').addEventListener('click',function(){
+  var n=demoCount();if(!n)return;
+  if(!confirm('تمسح '+n+' مريض مثال؟ أي مثال عدّلته بقى مريض عادي ومش هيتأثر.'))return;
+  state.patients=state.patients.filter(function(p){return !p.demo;});
+  persist();renderList();toast('المرضى الأمثلة اتمسحوا');
+});
 $('search').addEventListener('input',renderList);
 $('btnPrev').addEventListener('click',function(){var d=new Date(viewDate+'T00:00:00');d.setDate(d.getDate()-1);viewDate=isoOf(d);renderList();});
 $('btnNext').addEventListener('click',function(){if(viewDate>=todayISO())return;var d=new Date(viewDate+'T00:00:00');d.setDate(d.getDate()+1);viewDate=isoOf(d);renderList();});
@@ -528,6 +543,7 @@ function readForm(){
   p.date=$('f-date').value||todayISO();
   p.shift=curShift;
   p.mx=readMx();
+  if(p.demo)delete p.demo;
   p.updatedAt=Date.now();
   return p;
 }
@@ -848,6 +864,74 @@ renderProtocols();
 
 renderDrugs();
 
+/* ---------- demo patients (first run only) ---------- */
+var DEMOS=[
+ {_day:'today',_shift:'am',name:'Kamal Selim',pid:'DEMO-3310',location:'ICU-2',age:'68',sex:'M',
+  dx:'Septic shock secondary to right lower lobe pneumonia',pmh:'COPD, hypertension',
+  co:'Fever and productive cough 4 days, hypotension, confusion',
+  oe:'GCS 13, HR 118, BP 82/48 on noradrenaline 0.18, RR 24, temp 38.7, SpO2 92% on 6 L, right basal crepitations',
+  course:'30 mL/kg crystalloid, noradrenaline up-titrated, piperacillin-tazobactam after cultures',
+  support:'Noradrenaline 0.18 mcg/kg/min, O2 6 L nasal',
+  abg:'pH 7.31, pCO2 33, HCO3 16, lactate 4.6',
+  labs:'WBC 19.8, CRP 214, creat 1.9, urea 78, Na 136, K 4.6, plt 168',
+  imaging:'CXR: right lower lobe consolidation, no effusion',
+  mx:['Piperacillin-tazobactam 4.5 g IV 6 hourly','Noradrenaline 0.18 mcg/kg/min titrated to MAP 65','Balanced crystalloid 500 ml boluses guided by passive leg raise'],
+  planned:'Repeat lactate in 2 h, review cultures at 48 h, hydrocortisone if still on vasopressor'},
+ {_day:'today',_shift:'am',name:'Nabila Hassan Fahmy',pid:'DEMO-2087',location:'ICU-1',age:'61',sex:'F',
+  dx:'Severe hyperkalaemia on ESRD (missed dialysis)',pmh:'ESRD on haemodialysis 3 times weekly, HTN, DM2',
+  co:'Missed two dialysis sessions, generalised weakness, palpitations',
+  oe:'GCS 15, HR 42, BP 158/84, RR 20, areflexia, no focal deficit',
+  course:'Calcium gluconate given, insulin-dextrose started, urgent dialysis arranged',
+  support:'Room air',
+  abg:'pH 7.28, pCO2 34, HCO3 16',
+  labs:'K 7.4, Na 131, urea 188, creat 9.2, glucose 212, Hb 8.1',
+  imaging:'CXR: mild pulmonary congestion',
+  mx:['Calcium gluconate 10% 30 ml IV bolus (= calcium chloride 10% 10 ml = 6.8 mmol calcium)','Insulin 10 units + glucose 50% 25 g IV bolus','Sodium zirconium cyclosilicate 10 g PO 8 hourly','Urgent haemodialysis'],
+  planned:'Repeat K+ in 1 h, continuous ECG monitoring, book dialysis slot'},
+ {_day:'today',_shift:'pm',name:'Ahmed Samir Hassan',pid:'DEMO-1042',location:'ICU-3',age:'24',sex:'M',
+  dx:'DKA with severe dehydration',pmh:'Type 1 DM since age 12, poor adherence',
+  co:'Vomiting 3 days, abdominal pain, deep breathing, drowsy',
+  oe:'GCS 14, HR 122, BP 96/58, RR 28 deep, temp 37.1, dry mucosa, capillary refill 4 s',
+  course:'1 L Ringer lactate over 1 h then 15-20 mL/kg/h, insulin started once K+ replaced',
+  support:'Room air',
+  abg:'pH 7.09, pCO2 22, HCO3 7, lactate 2.8',
+  labs:'Na 133, K 3.1, Cl 98, HCO3 7, urea 62, creat 1.4, glucose 486, gap 28, ketones +++',
+  imaging:'CXR: clear',
+  mx:['Balanced crystalloid 15-20 mL/kg/h for the first 3 h','Potassium chloride 40 mEq/h IV while insulin is held, if plasma K+ is below 3.3 mEq/L','Regular insulin 0.1 units/kg/h IV infusion once K+ above 3.3','Glucose 5% in sodium chloride 0.45% at 150-200 mL/h when glucose 250 mg/dL or less'],
+  planned:'Repeat ABG in 2 h, K+ 2 hourly, watch for cerebral oedema'},
+ {_day:'yesterday',_shift:'pm',name:'Fatma Abdel-Aziz Nour',pid:'DEMO-4471',location:'ICU-4',age:'74',sex:'F',
+  dx:'Acute cardiogenic pulmonary oedema',pmh:'Ischaemic cardiomyopathy EF 30%, permanent AF',
+  co:'Acute breathlessness at rest, orthopnoea, pink frothy sputum',
+  oe:'GCS 15, HR 118 irregular, BP 168/96, RR 32, SpO2 88% on air, bibasal crepitations, JVP raised',
+  course:'CPAP started, furosemide IV, nitrates held because of blood pressure trend',
+  support:'CPAP 12 cmH2O, FiO2 0.6',
+  abg:'pH 7.24, pCO2 48, pO2 62, HCO3 20, lactate 2.1',
+  labs:'Na 138, K 4.2, creat 1.6, BNP 1840, troponin 34',
+  imaging:'CXR: pulmonary oedema, upper lobe diversion, no pneumothorax',
+  mx:['Furosemide 40 mg IV bolus then infusion 5 mg/h','CPAP 12 cmH2O, target SpO2 92-96%','GTN infusion if systolic BP above 110'],
+  planned:'Repeat ABG in 1 h, echo in the morning, strict fluid balance'}
+];
+function seedDemos(){
+  if(state.demoSeeded)return;
+  var now=new Date(),yd=new Date();yd.setDate(yd.getDate()-1);
+  var dToday=isoOf(now),dYest=isoOf(yd);
+  DEMOS.forEach(function(d,i){
+    var p=emptyPatient();
+    ['name','pid','location','age','sex','dx','pmh','co','oe','course','support','abg','labs','imaging','planned'].forEach(function(k){p[k]=d[k]||'';});
+    p.mx=(d.mx||[]).map(function(x){return {t:x,u:false};});
+    p.id='demo'+i;
+    p.demo=true;
+    p.date=(d._day==='yesterday')?dYest:dToday;
+    p.shift=d._shift||'am';
+    p.updatedAt=Date.now()-i*1000;
+    state.patients.push(p);
+  });
+  state.demoSeeded=true;
+  persist();
+}
+function demoCount(){return state.patients.filter(function(p){return p.demo;}).length;}
+
+seedDemos();
 state.patients.forEach(function(p){if(!p.date)p.date=todayISO();if(!p.shift)p.shift='am';});
 renderList();
 show('list');

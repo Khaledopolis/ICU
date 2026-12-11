@@ -154,6 +154,35 @@ table.dtbl td{color:#101828;white-space:normal}
 #picker .prow{background:#fff;border:1px solid #e6ebf1;border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:8px}
 #picker .prow .nm{font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #picker .prow .mt{font-size:11.5px;color:#667085;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.ltable{border:1px solid #e6ebf1;border-radius:12px;overflow:hidden;background:#fff}
+.lrow{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:9px 11px;border-bottom:1px solid #f2f4f7}
+.lrow:last-child{border-bottom:0}
+.lname{font-size:13.5px;font-weight:600;color:#0f1b2d}
+.lval{font-size:13.5px;font-weight:700;unicode-bidi:isolate}
+.lrange{font-size:11px;color:#98a2b3;unicode-bidi:isolate}
+.chip.ok{background:#dcfae6;color:#067647}
+.chip.low{background:#eef4ff;color:#3538cd}
+.chip.high{background:#fef0c7;color:#93370d}
+.chip.crithigh{background:#fee4e2;color:#b42318}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.calc{background:#fff;border:1px solid #e6ebf1;border-radius:11px;padding:9px 11px;margin-bottom:7px}
+.ctop{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.ctop b{font-size:13px}
+.cval{font-size:13px;font-weight:700;color:#0f766e;unicode-bidi:isolate}
+.cform{font-size:11.5px;color:#667085;margin-top:3px;word-break:break-word}
+.cnote{font-size:12px;color:#475467;margin-top:3px}
+.iline{font-size:13.5px;color:#101828;background:#fff;border:1px solid #e6ebf1;border-radius:11px;padding:9px 11px;margin-bottom:7px;line-height:1.55}
+.ilist{margin:0;padding-inline-start:18px;font-size:13.5px;line-height:1.6}
+.ilist li{margin-bottom:6px}
+.aitem{background:#fff;border:1px solid #e6ebf1;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.atop{display:flex;align-items:baseline;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.atop b{font-size:13.5px}
+.atext{font-size:12.5px;color:#344054;margin-top:6px;line-height:1.55}
+.abtn{margin-top:8px;font-family:inherit;font-size:12.5px;font-weight:700;border-radius:9px;padding:7px 11px;border:1px solid #0f766e;background:#f0faf8;color:#0f766e;cursor:pointer}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.agf label{display:block;font-size:11.5px;color:#475467;font-weight:600;margin-bottom:4px}
+.agf input{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #d6dde6;font-size:14.5px;font-family:inherit;text-align:left}
 </style>
 </head>
 <body>
@@ -284,6 +313,7 @@ table.dtbl td{color:#101828;white-space:normal}
         <label for="f-imaging">Imaging</label>
         <textarea id="f-imaging" placeholder="CT chest: bilateral consolidation"></textarea>
       </div>
+      <button class="addline" id="btnAnalyse" type="button" style="margin-bottom:14px">تحليل الأرقام والـABG (قراءة فقط)</button>
 
       <div class="sect">الخطة</div>
       <div class="field">
@@ -363,6 +393,25 @@ table.dtbl td{color:#101828;white-space:normal}
       <div class="padded" id="protoAdded" hidden></div>
       <div id="protoBody"></div>
     </section>
+    <section class="view" id="view-analysis">
+      <div class="row-between">
+        <h2 style="font-size:15px;color:#667085">تحليل</h2>
+        <span class="count" id="anaChip">قراءة فقط</span>
+      </div>
+      <div id="analysisBody"></div>
+    </section>
+
+    <section class="view" id="view-abg">
+      <div class="row-between">
+        <h2>ABG</h2>
+        <span class="count" id="abgChip">حاسبة</span>
+      </div>
+      <div class="note" style="margin:0 0 10px">حاسبة لوحدها: مفيش مريض لازم يتعمل ومفيش حاجة بتتحفظ. لو فتحتها ومريض في الفورم، بتتملا من سطر الـABG بتاعه.</div>
+      <select class="search" id="abgPat"></select>
+      <div class="agrid" id="abgGrid"></div>
+      <div id="abgOut"></div>
+      <button class="btn ghost" id="abgClear" type="button" style="width:100%;margin:14px 0 20px">امسح الخانات</button>
+    </section>
   </main>
   <nav id="tabs">
     <button data-tab="list" class="on">
@@ -376,6 +425,10 @@ table.dtbl td{color:#101828;white-space:normal}
     <button data-tab="protocols">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1V6a2 2 0 0 1 2-2z"/><path d="M7 13h3l1.5-3 2 5 1.5-2h2"/></svg>
       بروتوكولات
+    </button>
+    <button data-tab="abg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 3 12 2.5-6H21"/></svg>
+      ABG
     </button>
   </nav>
 </div>
@@ -407,16 +460,18 @@ var currentId=null;
 
 /* ---------- navigation ---------- */
 function show(v){
-  ['list','form','preview','drugs','drug','protocols','protocol'].forEach(function(k){$('view-'+k).classList.toggle('on',k===v);});
+  ['list','form','preview','drugs','drug','protocols','protocol','analysis','abg'].forEach(function(k){$('view-'+k).classList.toggle('on',k===v);});
   $('btnBack').hidden=(v==='list');
-  $('tabs').style.display=(v==='list'||v==='drugs'||v==='protocols')?'flex':'none';
+  $('tabs').style.display=(v==='list'||v==='drugs'||v==='protocols'||v==='abg')?'flex':'none';
   document.querySelector('main').scrollTop=0;
 }
 $('btnBack').addEventListener('click',function(){
   if($('view-preview').classList.contains('on')){openForm(currentId);}
   else if($('view-form').classList.contains('on')){renderList();show('list');}
-  else if($('view-drug').classList.contains('on')){renderDrugs();show('drugs');}
-  else if($('view-protocol').classList.contains('on')){renderProtocols();show('protocols');}
+  else if($('view-analysis').classList.contains('on')){openForm(currentId);}
+  else if($('view-abg').classList.contains('on')){renderList();show('list');}
+  else if($('view-drug').classList.contains('on')){if(retView){var rv=retView;retView=null;show(rv);}else{renderDrugs();show('drugs');}}
+  else if($('view-protocol').classList.contains('on')){if(retView){var rp=retView;retView=null;show(rp);}else{renderProtocols();show('protocols');}}
   else{show('list');}
 });
 
@@ -729,7 +784,10 @@ $('tabs').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-tab]');if(!b)return;
   var t=b.getAttribute('data-tab');
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x.getAttribute('data-tab')===t);});
-  if(t==='drugs'){renderDrugs();show('drugs');}else if(t==='protocols'){renderProtocols();show('protocols');}else{renderList();show('list');}
+  if(t==='drugs'){renderDrugs();show('drugs');}
+  else if(t==='protocols'){renderProtocols();show('protocols');}
+  else if(t==='abg'){renderABGPatients();show('abg');var cur=currentId?getPatient(currentId):null;if(cur&&(cur.abg||'').trim()&&!$('abg-ph').value&&!$('abg-hco3').value)fillABGFromText(cur.abg);else renderABG();}
+  else{renderList();show('list');}
 });
 
 /* ---------- protocols ---------- */
@@ -861,6 +919,364 @@ if(PMETA&&PMETA.primary_source&&$('protoMeta')){
   $('protoMeta').textContent=PMETA.title_ar+' — '+(PMETA.protocol_count||PROTOCOLS.length)+' بروتوكول. المصدر الأساسي: '+PMETA.primary_source.book+'، وأرقام الصفحات هي رقم الصفحة في ملف الـPDF. الجرعات اللي من الهاندبوك مكتوب عليها صفحتها.';
 }
 renderProtocols();
+
+/* ---------- lab parsing + reference ranges ---------- */
+var LABDEF=[
+ {k:'na',ar:'صوديوم',sym:['na','sodium','sod'],unit:'mmol/L',r:[135,145],crit:[120,160],syn:['na','sodium','sod']},
+ {k:'k',ar:'بوتاسيوم',unit:'mmol/L',r:[3.5,5.0],crit:[2.5,6.0],syn:['k','k+','potassium','s.k']},
+ {k:'cl',ar:'كلوريد',unit:'mmol/L',r:[95,107],crit:[null,null],syn:['cl','chloride']},
+ {k:'hco3',ar:'بيكربونات',unit:'mmol/L',r:[22,26],crit:[10,null],syn:['hco3','hco3-','bicarb','bicarbonate','hco3−']},
+ {k:'urea',ar:'يوريا',unit:'mg/dL',r:[15,45],crit:[null,200],syn:['urea','bun'],alts:{'mmol/l':6.0}},
+ {k:'creat',ar:'كرياتينين',unit:'mg/dL',r:[0.6,1.2],crit:[null,5.0],syn:['creat','creatinine','cr'],alts:{'umol/l':0.0113,'µmol/l':0.0113}},
+ {k:'glucose',ar:'سكر',unit:'mg/dL',r:[70,140],crit:[50,400],syn:['glucose','gluc','rbs','fbs','sugar','bg'],alts:{'mmol/l':18}},
+ {k:'hb',ar:'هيموجلوبين',unit:'g/dL',r:[11.5,17],crit:[7,null],syn:['hb','hgb','haemoglobin','hemoglobin'],alts:{'g/l':0.1}},
+ {k:'wbc',ar:'كريات بيضاء',unit:'x10^9/L',r:[4,11],crit:[1,30],syn:['wbc','tlc','leucocytes','leukocytes'],alts:{'/ul':0.001,'/µl':0.001,'x10^3/ul':1}},
+ {k:'plt',ar:'صفائح',unit:'x10^9/L',r:[150,400],crit:[50,null],syn:['plt','platelets','platelet'],alts:{'/ul':0.001,'/µl':0.001}},
+ {k:'ca',ar:'كالسيوم',unit:'mg/dL',r:[8.5,10.5],crit:[6.5,13],syn:['ca','ca2+','calcium'],alts:{'mmol/l':4.0}},
+ {k:'mg',ar:'ماغنيسيوم',unit:'mg/dL',r:[1.7,2.4],crit:[1.0,4.0],syn:['mg','mg2+','magnesium'],alts:{'mmol/l':2.43}},
+ {k:'po4',ar:'فوسفات',unit:'mg/dL',r:[2.5,4.5],crit:[1.0,null],syn:['po4','phosphate','phos','phosphorus'],alts:{'mmol/l':3.1}},
+ {k:'lactate',ar:'لاكتات',unit:'mmol/L',r:[0.5,2.0],crit:[null,4],syn:['lactate','lact'],alts:{'mg/dl':0.111}},
+ {k:'inr',ar:'INR',unit:'',r:[0.8,1.2],crit:[null,5],syn:['inr']},
+ {k:'albumin',ar:'ألبومين',unit:'g/dL',r:[3.5,5.0],crit:[2.0,null],syn:['alb','albumin'],alts:{'g/l':0.1}},
+ {k:'gap',ar:'anion gap',unit:'mmol/L',r:[8,12],crit:[null,20],syn:['gap','anion gap','ag']}
+];
+function labDef(k){for(var i=0;i<LABDEF.length;i++){if(LABDEF[i].k===k)return LABDEF[i];}return null;}
+function normTok(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').replace(/[:=]/g,' ').trim();}
+function unitFactor(def,u){
+  if(!u)return null;
+  u=u.toLowerCase().replace(/\s+/g,'').replace('μ','µ');
+  if(u===def.unit.toLowerCase().replace(/\s+/g,''))return 1;
+  var alts=def.alts||{};
+  for(var key in alts){if(key.replace(/\s+/g,'')===u)return alts[key];}
+  return null;
+}
+function labStatus(v,def){
+  if(def.crit&&def.crit[0]!=null&&v<def.crit[0])return 'critlow';
+  if(def.crit&&def.crit[1]!=null&&v>def.crit[1])return 'crithigh';
+  if(v<def.r[0])return 'low';
+  if(v>def.r[1])return 'high';
+  return 'ok';
+}
+function parseLabs(text){
+  var out={rows:[],unknown:[]};
+  var parts=String(text||'').split(/[,;\n|]+/);
+  parts.forEach(function(raw){
+    var t=raw.trim();
+    if(!t)return;
+    var m=t.match(/^([A-Za-z\u00b5\u03bc][A-Za-z0-9+\-\u00b5\u03bc]*)\s*[:=]?\s*([<>]?)\s*(-?\d+(?:[.,]\d+)?)\s*([A-Za-z%\/\u00b5^0-9.]*)\s*$/);
+    if(!m){out.unknown.push(t);return;}
+    var key=normTok(m[1]).replace(/\s/g,'');
+    var def=null;
+    for(var i=0;i<LABDEF.length;i++){
+      for(var j=0;j<LABDEF[i].syn.length;j++){
+        if(LABDEF[i].syn[j].replace(/\s/g,'')===key){def=LABDEF[i];break;}
+      }
+      if(def)break;
+    }
+    if(!def){out.unknown.push(t);return;}
+    var val=parseFloat(m[3].replace(',','.'));
+    if(isNaN(val)){out.unknown.push(t);return;}
+    var uRaw=m[4]||'';
+    var f=unitFactor(def,uRaw);
+    var assumed=false;
+    if(f===null){f=1;assumed=!!uRaw;}
+    var v=val*f;
+    out.rows.push({k:def.k,ar:def.ar,raw:t,v:v,unit:def.unit,assumed:assumed,userUnit:uRaw,
+      range:def.r[0]+'–'+def.r[1],st:labStatus(v,def)});
+  });
+  return out;
+}
+function labMap(rows){var m={};rows.forEach(function(r){m[r.k]=r;});return m;}
+
+/* ---------- ABG / acid-base engine ---------- */
+function num(x){if(x==null||x==='')return null;var v=parseFloat(String(x).replace(',','.'));return isNaN(v)?null:v;}
+function fmtn(x,d){if(x==null||isNaN(x))return '—';var p=Math.pow(10,(d==null?1:d));return String(Math.round(x*p)/p);}
+function parseABGText(t){
+  var s=String(t||'');var o={};
+  function grab(re){var m=s.match(re);return m?num(m[1]):null;}
+  o.ph=grab(/ph\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  o.pco2=grab(/p\s*co2\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  o.hco3=grab(/(?:hco3|bicarb|bicarbonate)\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  o.pao2=grab(/\bp\s*a?\s*o2\b\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  var f=grab(/f\s*i?\s*o2\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(%?)/i);
+  if(f!=null)o.fio2=(f>1)?f/100:f;
+  o.na=grab(/\bna\b\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  o.cl=grab(/\bcl\b\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  o.lactate=grab(/lactate\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  o.albumin=grab(/alb(?:umin)?\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  o.glucose=grab(/glucose\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  o.urea=grab(/urea\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  o.osm=grab(/osm(?:olarity)?\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i);
+  return o;
+}
+var LABACT={
+ k:{crithigh:{p:'hyperkalemia',s:1},high:{p:'hyperkalemia',s:0},low:{d:256}},
+ na:{low:{p:'hyponatremia',s:0}},
+ creat:{high:{p:'aki_oliguria',s:3}},
+ urea:{high:{p:'aki_oliguria',s:5}},
+ ca:{low:{d:51}},
+ mg:{low:{d:191}},
+ po4:{low:{d:252}},
+ glucose:{high:{d:164}},
+ gap:{high:{p:'dka_hhs',s:6}}
+};
+function abgCompute(i){
+  var o={lines:[],interp:[],acts:[]};
+  var ph=i.ph,pco2=i.pco2,hco3=i.hco3,pao2=i.pao2,fio2=i.fio2,na=i.na,cl=i.cl,lac=i.lactate,alb=i.albumin,glu=i.glucose,urea=i.urea,osm=i.osm;
+  var ag=null,agc=null,dr=null,wlo=null,whi=null;
+  if(na!=null&&cl!=null&&hco3!=null){
+    ag=na-(cl+hco3);
+    o.lines.push({l:'Anion gap',f:'Na − (Cl + HCO3) = '+na+' − ('+cl+' + '+hco3+') = '+fmtn(ag),v:fmtn(ag)+' mmol/L',n:ag>=15?'مرتفع (طبيعي 8–12)':(ag>12?'على الحد الأعلى (طبيعي 8–12)':(ag<8?'واطي (طبيعي 8–12)':'طبيعي'))});
+  }
+  if(ag!=null&&alb!=null){agc=ag+2.5*(4.0-alb);
+    o.lines.push({l:'Anion gap مصحح للألبومين',f:'AG + 2.5 × (4.0 − '+alb+') = '+fmtn(ag)+' + '+fmtn(2.5*(4.0-alb)),v:fmtn(agc)+' mmol/L',n:agc>12?'مرتفع':'طبيعي'});
+  }
+  if(ag!=null&&hco3!=null&&hco3<24&&ag>=15){dr=(ag-12)/(24-hco3);
+    o.lines.push({l:'Delta ratio',f:'(AG − 12) ÷ (24 − HCO3) = '+fmtn(ag-12)+' ÷ '+fmtn(24-hco3)+' = '+fmtn(dr,2),v:fmtn(dr,2),n:dr<1?'أقل من 1: فيه حماض عادي الجاب كمان':(dr>2?'أكبر من 2: فيه قلاء أيضي مصاحب':'بين 1 و2: حماض عالي الـgap لوحده')});
+  }
+  if(hco3!=null&&hco3<22){var w=1.5*hco3+8;wlo=w-2;whi=w+2;
+    o.lines.push({l:'Winter (تعويض الحماض الأيضي)',f:'1.5 × HCO3 + 8 = 1.5 × '+hco3+' + 8 = '+fmtn(w),v:fmtn(wlo)+'–'+fmtn(whi)+' mmHg',n:pco2==null?'':(pco2<wlo-2?'المسجل أقل من المتوقع → قلاء تنفسي مصاحب':(pco2>whi+2?'المسجل أعلى من المتوقع → حماض تنفسي مصاحب':'المسجل على حدود المدى → التعويض مقبول'))});
+  }
+  if(hco3!=null&&hco3>26&&ph!=null&&ph>=7.40){var ma=0.7*hco3+21;
+    o.lines.push({l:'تعويض القلاء الأيضي',f:'0.7 × HCO3 + 21 = 0.7 × '+hco3+' + 21 = '+fmtn(ma),v:fmtn(ma-1.5)+'–'+fmtn(ma+1.5)+' mmHg',n:pco2==null?'':(pco2<ma-1.5?'المسجل أقل → قلاء تنفسي مصاحب':(pco2>ma+1.5?'المسجل أعلى → حماض تنفسي مصاحب':'المسجل جوه المدى → التعويض كافي'))});
+  }
+  if(hco3!=null){var be=hco3-24;
+    o.lines.push({l:'Base excess (تقديري)',f:'HCO3 − 24 = '+hco3+' − 24 = '+fmtn(be),v:fmtn(be)+' mmol/L',n:be<-2?'حماض أيضي':(be>2?'قلاء أيضي':'طبيعي')});
+  }
+  if(pao2!=null&&fio2){var pf=pao2/fio2;
+    o.lines.push({l:'P/F ratio',f:'PaO2 ÷ FiO2 = '+pao2+' ÷ '+fio2+' = '+fmtn(pf,0),v:fmtn(pf,0),n:pf>300?'طبيعي':(pf>200?'نقص بسيط (200–300)':(pf>100?'نقص متوسط (100–200)':'نقص شديد (<100)'))});
+    if(pco2!=null){var pa=fio2*713-pco2/0.8;var aa=pa-pao2;
+      o.lines.push({l:'A–a gradient',f:'PAO2 = FiO2 × 713 − pCO2 ÷ 0.8 = '+fmtn(pa,0)+'؛ A–a = PAO2 − PaO2 = '+fmtn(pa,0)+' − '+pao2,v:fmtn(aa,0)+' mmHg',n:''});
+    }
+  }
+  if(osm!=null&&na!=null&&glu!=null&&urea!=null){var calc=2*na+glu/18+urea/2.8;var og=osm-calc;
+    o.lines.push({l:'Osmolar gap',f:'2×Na + glucose/18 + urea/2.8 = '+fmtn(calc,0)+'؛ المقاس − المحسوب = '+fmtn(osm,0)+' − '+fmtn(calc,0),v:fmtn(og,0),n:og>10?'مرتفع (>10)':'طبيعي'});
+  }
+  o.interp=abgInterpret(ph,pco2,hco3,ag,wlo,whi,pao2,fio2,lac);
+  o.acts=abgActions(i,ag,hco3,glu,lac);
+  o.ag=ag;o.agc=agc;o.dr=dr;
+  return o;
+}
+function abgInterpret(ph,pco2,hco3,ag,wlo,whi,pao2,fio2,lac){
+  var out=[];
+  if(ph==null||pco2==null||hco3==null)return out;
+  var acid=ph<7.35,alk=ph>7.45;
+  out.push({k:'ph',t:'pH '+ph+' → '+(acid?'acidemia':(alk?'alkalemia':'في المدى الطبيعي (7.35–7.45)'))});
+  var metAcid=hco3<22,metAlk=hco3>26,respAcid=pco2>45,respAlk=pco2<35;
+  var prim=[];
+  if(acid){if(metAcid)prim.push('metabolic acidosis');if(respAcid)prim.push('respiratory acidosis');}
+  else if(alk){if(metAlk)prim.push('metabolic alkalosis');if(respAlk)prim.push('respiratory alkalosis');}
+  else{if(metAcid)prim.push('metabolic acidosis');if(respAlk)prim.push('respiratory alkalosis');if(metAlk)prim.push('metabolic alkalosis');if(respAcid)prim.push('respiratory acidosis');}
+  if(!prim.length)out.push({k:'prim',t:'مفيش اضطراب أساسي واضح — pH و pCO2 و HCO3 في المدى'});
+  else out.push({k:'prim',t:'الاضطراب الأساسي: '+prim.join(' + ')+(prim.length>1?' (مختلط)':'')+(ag!=null&&metAcid?(ag>=15?' — عالي الـanion gap':(ag>12?' — anion gap على الحد الأعلى':' — normal anion gap')):'')});
+  if(metAcid&&pco2!=null&&wlo!=null){
+    out.push({k:'comp',t:'التعويض التنفسي (Winter): المتوقع pCO2 '+fmtn(wlo)+'–'+fmtn(whi)+'، والمسجل '+pco2+' → '+(pco2<wlo-2?'pCO2 أقل من المتوقع بـ'+fmtn(wlo-pco2)+' mmHg → قلاء تنفسي مصاحب (mixed)':(pco2>whi+2?'pCO2 أعلى من المتوقع بـ'+fmtn(pco2-whi)+' mmHg → مكوّن حماض تنفسي مصاحب (تعويض مش كافي)':'pCO2 '+pco2+' جوه/على حدود المدى المتوقع → التعويض التنفسي مقبول'))});
+  } else if(metAlk&&ph>=7.40){
+    var ma=0.7*hco3+21;
+    out.push({k:'comp',t:'التعويض (قلاء أيضي): المتوقع pCO2 '+fmtn(ma-1.5)+'–'+fmtn(ma+1.5)+'، والمسجل '+pco2+' → '+(pco2>ma+1.5?'حماض تنفسي مصاحب (mixed)':(pco2<ma-1.5?'قلاء تنفسي مصاحب (mixed)':'التعويض كافي'))});
+  } else if(respAcid&&acid){
+    var ac=24+(pco2-40)/10, ch=24+3.5*(pco2-40)/10;
+    out.push({k:'comp',t:'تعويض كلوي متوقع: حاد HCO3 ≈ '+fmtn(ac)+'، مزمن ≈ '+fmtn(ch)+'، والمسجل '+hco3+' → '+(Math.abs(hco3-ac)<Math.abs(hco3-ch)?'أقرب للتعويض الحاد (مفيش تعويض كلوي كافي)':'أقرب للتعويض المزمن (تعويض كلوي موجود)')});
+  } else if(respAlk&&alk){
+    var ac2=24-2*(40-pco2)/10, ch2=24-4.5*(40-pco2)/10;
+    out.push({k:'comp',t:'تعويض كلوي متوقع: حاد HCO3 ≈ '+fmtn(ac2)+'، مزمن ≈ '+fmtn(ch2)+'، والمسجل '+hco3+' → '+(Math.abs(hco3-ac2)<Math.abs(hco3-ch2)?'أقرب للتعويض الحاد':'أقرب للتعويض المزمن')});
+  }
+  if(ag!=null&&ag>=15&&metAcid&&!respAcid)out.push({k:'gap',t:'الـanion gap مرتفع → الحماض من أحماض متراكمة (ketoacidosis، لاكتات، يوريميا، سموم)'});
+  if(lac!=null&&lac>2)out.push({k:'lac',t:'اللاكتات '+lac+' mmol/L → مرتفعة، وده بيدعم إن الحماض من نقص التروية/الإنتان'});
+  if(pao2!=null&&fio2){var pf=pao2/fio2;
+    out.push({k:'oxy',t:'الأكسجة: PaO2/FiO2 = '+fmtn(pf,0)+' → '+(pf>300?'طبيعي':(pf>200?'نقص بسيط':(pf>100?'نقص متوسط':'نقص شديد')))});
+  }
+  return out;
+}
+/* ---------- actions, imaging, renderers ---------- */
+function protoById(id){for(var i=0;i<PROTOCOLS.length;i++){if(PROTOCOLS[i].id===id)return PROTOCOLS[i];}return null;}
+function drugByPage(p){for(var i=0;i<DRUGS.length;i++){if(DRUGS[i].page===p)return DRUGS[i];}return null;}
+function stepText(pid,idx){var p=protoById(pid);if(!p||!p.immediate_steps||!p.immediate_steps[idx])return '';return p.immediate_steps[idx].ar;}
+function actionFor(k,st){
+  var m=LABACT[k];if(!m)return null;
+  if(m[st])return m[st];
+  if(st==='crithigh'&&m.high)return m.high;
+  if(st==='critlow'&&m.low)return m.low;
+  return null;
+}
+function actHtml(a,label){
+  var src='',txt='',btn='';
+  if(a.p){var p=protoById(a.p);src='بروتوكول: '+p.title_ar;txt=stepText(a.p,a.s);btn='<button class="abtn" type="button" data-open="proto:'+a.p+':'+(a.s==null?0:a.s)+'">افتح '+esc(p.title_ar)+'</button>';}
+  else if(a.d){var d=drugByPage(a.d);if(!d)return '';src='الهاندبوك صفحة '+d.page;txt=(d.doses||[]).slice(0,1).join(' ');btn='<button class="abtn" type="button" data-open="drug:'+d.page+':0">افتح كارت '+esc(d.name)+'</button>';}
+  else return '';
+  return '<div class="aitem"><div class="atop"><b>'+esc(label)+'</b><span class="ppage">'+esc(src)+'</span></div>'+
+    (txt?'<div class="atext">'+richText(txt)+'</div>':'')+btn+'</div>';
+}
+var IMGMAP=[
+ {re:/(consolidat|infiltrat|pneumoni)/i,ar:'تجمّع/التهاب رئوي',p:'septic_shock',s:1},
+ {re:/(pulmonary oedema|pulmonary edema|alveolar oedema)/i,ar:'وذمة رئة',p:'cardiogenic_pulmonary_edema',s:3},
+ {re:/(pleural effusion)/i,ar:'انصباب بلوري',p:null,s:0},
+ {re:/(pneumothorax)/i,ar:'استرواح صدري',p:null,s:0},
+ {re:/(free air|pneumoperitoneum)/i,ar:'هوا حر في البطن',p:null,s:0},
+ {re:/(hydronephrosis|hydroureter)/i,ar:'استسقاء الكلية/الحالب',p:'aki_oliguria',s:5},
+ {re:/(ischaem|ischem|infarct)/i,ar:'إسكيميا/احتشاء',p:null,s:0}
+];
+function imagingFindings(txt){
+  var t=String(txt||'');var out=[];
+  if(!t.trim())return out;
+  IMGMAP.forEach(function(m){
+    var re=new RegExp(m.re.source,'gi');var mm;
+    while((mm=re.exec(t))!==null){
+      var pre=t.slice(Math.max(0,mm.index-14),mm.index).toLowerCase();
+      var neg=/(\bno\b|\bwithout\b|مفيش|لا يوجد|بدون)/.test(pre);
+      if(!neg&&!out.some(function(x){return x.ar===m.ar;}))out.push({ar:m.ar,p:m.p,s:m.s});
+      break;
+    }
+  });
+  return out;
+}
+function abgActions(i,ag,hco3,glu,lac){
+  var out=[];
+  if(ag!=null&&ag>12&&hco3!=null&&hco3<18&&glu!=null&&glu>250)out.push({p:'dka_hhs',s:6,why:'صورة DKA: حماض عالي الـanion gap مع سكر عالي'});
+  if(lac!=null&&lac>2)out.push({p:'septic_shock',s:0,why:'اللاكتات '+lac+' — لو في سياق إنتاني'});
+  if(i.na!=null&&i.na<135)out.push({p:'hyponatremia',s:0,why:'الصوديوم '+i.na});
+  if(glu!=null&&glu>180)out.push({d:164,why:'السكر '+glu});
+  return out;
+}
+/* ---- ABG tab ---- */
+var ABGIN=[['ph','pH'],['pco2','pCO2 (mmHg)'],['hco3','HCO3 (mmol/L)'],['pao2','PaO2 (mmHg)'],['fio2','FiO2 (0.21–1)'],['na','Na (mmol/L)'],['cl','Cl (mmol/L)'],['lactate','Lactate (mmol/L)'],['albumin','Albumin (g/dL)'],['glucose','Glucose (mg/dL)'],['urea','Urea/BUN (mg/dL)'],['osm','Measured osmolarity']];
+function readABGInputs(){
+  var o={};
+  ABGIN.forEach(function(p){o[p[0]]=num($('abg-'+p[0]).value);});
+  return o;
+}
+function renderABG(){
+  var i=readABGInputs();
+  var box=$('abgOut');
+  if(i.ph==null&&i.pco2==null&&i.hco3==null){
+    box.innerHTML='<div class="note" style="margin:4px 0">اكتب pH و pCO2 و HCO3 على الأقل، وأي حاجة تانية بتزود الحسابات. مفيش حاجة بتتحفظ ومفيش مريض لازم يتعمل.</div>';
+    return;
+  }
+  var r=abgCompute(i);var h='';
+  h+='<div class="dsec"><div class="lbl">الحسابات</div>';
+  r.lines.forEach(function(l){
+    h+='<div class="calc"><div class="ctop"><b>'+esc(l.l)+'</b><span class="cval" dir="ltr">'+esc(l.v)+'</span></div>'+
+      '<div class="cform" dir="ltr">'+esc(l.f)+'</div>'+(l.n?'<div class="cnote">'+richText(l.n)+'</div>':'')+'</div>';
+  });
+  h+='</div>';
+  if(r.interp.length){
+    h+='<div class="dsec"><div class="lbl">التفسير</div><ul class="ilist">';
+    r.interp.forEach(function(x){h+='<li>'+richText(x.t)+'</li>';});
+    h+='</ul></div>';
+  }
+  h+='<div class="dsec"><div class="lbl">إجراءات</div>';
+  if(!r.acts.length)h+='<div class="note" style="margin:0">مفيش إجراء مربوط بالأرقام دي.</div>';
+  else r.acts.forEach(function(a){h+=actHtml(a,a.why||'');});
+  h+='</div>';
+  h+='<div class="src">مدى مرجعي للبالغين في العناية (مش من الكتاب). الحسابات قياسية، والتفسير مش تشخيص.</div>';
+  box.innerHTML=h;
+}
+function fillABGFromText(t){
+  var i=parseABGText(t);
+  ABGIN.forEach(function(p){var v=i[p[0]];$('abg-'+p[0]).value=(v==null?'':v);});
+  renderABG();
+}
+function renderABGPatients(){
+  var sel=$('abgPat');var cur=sel.value;
+  sel.innerHTML='<option value="">— املا من مريض —</option>';
+  state.patients.forEach(function(p){
+    if(!(p.abg||'').trim())return;
+    var o=document.createElement('option');o.value=p.id;o.textContent=(p.name||'بدون اسم')+' — '+p.abg.slice(0,40);sel.appendChild(o);
+  });
+  sel.value=cur||'';
+}
+/* ---- patient analysis panel ---- */
+function renderAnalysis(){
+  var labs=parseLabs($('f-labs').value);
+  var abgTxt=$('f-abg').value;
+  var img=$('f-imaging').value;
+  var name=($('f-name').value||'').trim();
+  var h='<div class="note" style="margin:0 0 12px">قراءة فقط. التطبيق بيقرأ اللي انت كتبته ومش بيعدّل فيه حاجة. المدى المرجعي للبالغين في العناية، ومكتوب جنب كل رقم.</div>';
+  h+='<h3 style="margin:0;font-size:17px">'+esc(name||'المريض الحالي')+'</h3>';
+  h+='<div class="dsec"><div class="lbl">اللابات — '+labs.rows.length+' أرقام</div>';
+  if(!labs.rows.length)h+='<div class="note" style="margin:0">مفيش أرقام اتقرأت من خانة اللابات.</div>';
+  else{
+    h+='<div class="ltable">';
+    labs.rows.forEach(function(r){
+      var st={ok:['ok','طبيعي'],low:['low','واطي'],high:['high','عالي'],critlow:['crithigh','حرج — واطي'],crithigh:['crithigh','حرج — عالي']}[r.st];
+      h+='<div class="lrow"><span class="lname">'+esc(r.ar)+'</span><span class="lval" dir="ltr">'+esc(fmtn(r.v,2))+'</span>'+
+        '<span class="lrange" dir="ltr">'+esc(r.range)+(r.unit?' '+esc(r.unit):'')+'</span><span class="chip '+st[0]+'">'+st[1]+'</span></div>';
+    });
+    h+='</div>';
+  }
+  if(labs.unknown.length)h+='<div class="dsec"><div class="lbl">سطور مش مفهومة (اتسابت زي ما هي)</div><div class="chips">'+labs.unknown.map(function(u){return '<span class="chip miss">'+esc(u)+'</span>';}).join(' ')+'</div></div>';
+  h+='</div>';
+  var ai=parseABGText(abgTxt);
+  var lm=labMap(labs.rows);
+  if(ai.na==null&&lm.na)ai.na=lm.na.v;
+  if(ai.cl==null&&lm.cl)ai.cl=lm.cl.v;
+  if(ai.lactate==null&&lm.lactate)ai.lactate=lm.lactate.v;
+  if(ai.glucose==null&&lm.glucose)ai.glucose=lm.glucose.v;
+  if(ai.albumin==null&&lm.albumin)ai.albumin=lm.albumin.v;
+  if(ai.urea==null&&lm.urea)ai.urea=lm.urea.v;
+  var ar=abgCompute(ai);
+  h+='<div class="dsec"><div class="lbl">ABG</div>';
+  if(!ar.lines.length&&!ar.interp.length)h+='<div class="note" style="margin:0">مفيش ABG مقروء في الخانة.</div>';
+  else{
+    ar.lines.forEach(function(l){h+='<div class="calc"><div class="ctop"><b>'+esc(l.l)+'</b><span class="cval" dir="ltr">'+esc(l.v)+'</span></div><div class="cform" dir="ltr">'+esc(l.f)+'</div></div>';});
+    ar.interp.forEach(function(x){h+='<div class="iline">'+richText(x.t)+'</div>';});
+  }
+  h+='</div>';
+  h+='<div class="dsec"><div class="lbl">إجراءات مقترحة</div>';
+  var acts=[];
+  labs.rows.forEach(function(r){
+    if(r.st==='ok')return;
+    var a=actionFor(r.k,r.st);
+    if(a)acts.push({a:a,label:r.ar+' '+fmtn(r.v,2)+' '+(r.unit||'')+' — '+({low:'واطي',high:'عالي',critlow:'حرج واطي',crithigh:'حرج عالي'}[r.st]||r.st)});
+  });
+  ar.acts.forEach(function(a){acts.push({a:a,label:a.why||''});});
+  var seen={};acts=acts.filter(function(x){var k=x.a.p?('p:'+x.a.p+':'+(x.a.s||0)):('d:'+x.a.d);if(seen[k])return false;seen[k]=1;return true;});
+  if(!acts.length)h+='<div class="note" style="margin:0">مفيش إجراء مربوط بالأرقام دي.</div>';
+  acts.forEach(function(x){h+=actHtml(x.a,x.label);});
+  var miss=labs.rows.filter(function(r){return r.st!=='ok'&&!actionFor(r.k,r.st);});
+  if(miss.length)h+='<div class="note" style="margin:8px 0 0">مفيش إجراء مربوط لـ: '+miss.map(function(r){return esc(r.ar);}).join('، ')+'.</div>';
+  h+='</div>';
+  h+='<div class="dsec"><div class="lbl">الأشعة</div>';
+  var fnd=imagingFindings(img);
+  if(!fnd.length)h+='<div class="note" style="margin:0">مفيش حاجة معروفة اتقرأت من خانة الأشعة.</div>';
+  fnd.forEach(function(f){
+    if(f.p){var p=protoById(f.p);h+=actHtml({p:f.p,s:f.s},f.ar);}
+    else h+='<div class="aitem"><div class="atop"><b>'+esc(f.ar)+'</b></div><div class="cnote">مفيش إجراء مربوط بالبروتوكولات اللي في التطبيق.</div></div>';
+  });
+  h+='</div>';
+  $('analysisBody').innerHTML=h;
+  show('analysis');
+}
+
+
+/* ---------- wiring for analysis + ABG ---------- */
+var retView=null;
+function openFromPanel(kind,target,step,ret){
+  retView=ret||null;
+  if(kind==='proto'){var p=protoById(target);if(p)openProtocol(p);}
+  else{var d=drugByPage(+target);if(d)openDrug(d);}
+}
+function panelClick(ev){
+  var b=ev.target.closest('[data-open]');if(!b)return;
+  var parts=b.getAttribute('data-open').split(':');
+  openFromPanel(parts[0],parts[1],+parts[2],'analysis');
+}
+function buildABGInputs(){
+  var box=$('abgGrid');box.innerHTML='';
+  ABGIN.forEach(function(p){
+    var d=document.createElement('div');d.className='agf';
+    d.innerHTML='<label for="abg-'+p[0]+'">'+p[1]+'</label><input id="abg-'+p[0]+'" type="text" inputmode="decimal" dir="ltr" autocomplete="off">';
+    box.appendChild(d);
+  });
+  box.addEventListener('input',renderABG);
+}
+buildABGInputs();
+$('btnAnalyse').addEventListener('click',function(){renderAnalysis();});
+$('abgOut').addEventListener('click',function(ev){panelClick(ev);});
+$('analysisBody').addEventListener('click',function(ev){panelClick(ev);});
+$('abgClear').addEventListener('click',function(){ABGIN.forEach(function(p){$('abg-'+p[0]).value='';});renderABG();});
+$('abgPat').addEventListener('change',function(){var id=$('abgPat').value;var p=id?getPatient(id):null;if(p)fillABGFromText(p.abg||'');});
+renderABG();
 
 renderDrugs();
 

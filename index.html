@@ -256,6 +256,15 @@ details.pldata{background:#fff;border:1px solid #e6ebf1;border-radius:14px;paddi
 details.pldata summary{cursor:pointer;font-size:12.5px;font-weight:700;color:#0f766e;line-height:1.4}
 details.pldata[open] summary{margin-bottom:10px}
 .plsrc{font-size:10px;color:#b54708;margin-top:2px}
+.dl{margin:0}
+.dl-h{font-size:12.5px;font-weight:700;color:#0f766e;margin:11px 0 5px;direction:ltr;text-align:left}
+.dl-h:first-child{margin-top:0}
+.dl-i{font-size:14.5px;line-height:1.55;direction:ltr;text-align:left;unicode-bidi:plaintext;margin-bottom:6px;padding-left:15px;position:relative}
+.dl-i:before{content:"•";position:absolute;left:0;top:0;color:#98a2b3}
+.dl-i.trunc{background:#fffaeb;border:1px solid #fedf89;border-radius:10px;padding:8px 10px 8px 26px;color:#93370d}
+.dl-i.trunc:before{left:10px;color:#b54708}
+.dlq{display:inline-block;font-size:10.5px;font-weight:700;color:#93370d;background:#fff;border:1px solid #fedf89;border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:1px}
+.dl-note{font-size:10.5px;color:#b54708;margin-top:3px;direction:rtl;text-align:right}
 .mxrow{background:#fff;border:1px solid #e6ebf1;border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
 .mxrow .mt2{font-size:13.5px;line-height:1.5;unicode-bidi:plaintext;text-align:right}
 .mxrow .msrc{font-size:10.5px;color:#98a2b3;margin-top:4px}
@@ -965,7 +974,7 @@ function openDrug(x){
   }
   h+='<div class="dsec"><div class="lbl">الطريق</div>'+
      ((x.routes&&x.routes.length)?'<div class="val">'+esc(x.routes.join(' · '))+'</div>':'<div class="val" style="color:#98a2b3">مش مذكور في الكتاب</div>')+'</div>';
-  if(x.doses&&x.doses.length)h+='<div class="dsec"><div class="lbl">الجرعات</div><ol class="dlist">'+x.doses.map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ol></div>';
+  if(x.doses&&x.doses.length)h+='<div class="dsec"><div class="lbl">الجرعات</div>'+doseListHtml(x.doses)+'</div>';
   var none='<div class="val" style="color:#98a2b3">مفيش سطر في الكتاب</div>';
   h+='<div class="dsec"><div class="lbl">الكلى</div>'+((x.renal&&x.renal.length)?listHtml(x.renal):none)+'</div>';
   h+='<div class="dsec"><div class="lbl">الكبد</div>'+((x.hepatic&&x.hepatic.length)?listHtml(x.hepatic):none)+'</div>';
@@ -985,7 +994,7 @@ function openDrug(x){
     });
   }
   var adm=adminEntries(x);
-  if(adm.length){h+='<div class="dsec"><div class="lbl">الإعطاء والتخفيف (من الكتاب)</div>'+listHtml(adm)+'</div>';}
+  if(adm.length){h+='<div class="dsec"><div class="lbl">الإعطاء والتخفيف (من الكتاب)</div>'+doseListHtml(adm)+'</div>';}
   h+='<div class="dsec"><button class="btn primary" id="btnAddSheet" type="button" style="width:100%">أضف للدراج شيت</button></div>';
   var src=DRUGDATA.source;
   h+='<div class="src">المصدر: '+esc(src?(src.title+', '+src.edition):'الكتاب')+' — صفحة '+esc(String(x.page))+'</div>';
@@ -1619,6 +1628,34 @@ function dilutionEntries(x){
   });
   return out;
 }
+function isDoseHeader(t){
+  var s=String(t||'').trim();
+  if(!/:\s*$/.test(s))return false;
+  return s.split(/\s+/).length<=22;
+}
+function isTruncatedLine(t){
+  var s=String(t||'').trim();
+  if(!s)return false;
+  if(/[\s,;(\-\u2013\u2014]$/.test(s))return true;
+  if(/\b(then|and|or|with|of|to|in|at)\s*$/i.test(s))return true;
+  if(/^[a-z]/.test(s)&&!/^(e\.g\.|i\.e\.)/i.test(s))return true;
+  return false;
+}
+function doseListHtml(lines){
+  var h='<div class="dl">';
+  (lines||[]).forEach(function(raw){
+    var t=String(raw==null?'':raw).trim();
+    if(!t)return;
+    if(isDoseHeader(t)){h+='<div class="dl-h">'+esc(t)+'</div>';return;}
+    if(isTruncatedLine(t)){
+      h+='<div class="dl-i trunc">'+esc(t)+'<span class="dlq">؟</span>'+
+         '<div class="dl-note">السطر مقطوع في المصدر — مش معروض كامل، والتطبيق مش بيكمّله.</div></div>';
+      return;
+    }
+    h+='<div class="dl-i">'+esc(t)+'</div>';
+  });
+  return h+'</div>';
+}
 function adminEntries(x){
   var out=[];
   (x.doses||[]).forEach(function(s){
@@ -1895,7 +1932,10 @@ function planSuggest(p){
   if(a.pco2!=null&&o.paco2==null)o.paco2=a.pco2;
   if(a.hco3!=null&&o.hco3==null)o.hco3=a.hco3;
   if(a.lactate!=null&&o.lactate==null)o.lactate=a.lactate;
-  if(o.map==null&&o.sbp!=null&&o.dbp!=null)o.map=Math.round(((o.sbp+2*o.dbp)/3)*10)/10;
+  if(o.map==null&&o.sbp!=null&&o.dbp!=null){
+    o.map=Math.round(((o.sbp+2*o.dbp)/3)*10)/10;
+    o.__mapCalc={sbp:o.sbp,dbp:o.dbp};
+  }
   return o;
 }
 function planValOf(p,f,sug){
@@ -1956,13 +1996,14 @@ function planStates(p){
       }else{
         var g=planValOf(p,cr.field,sug);
         if(g){v=g.v;src=g.src;}
+        if(cr.field==='map'&&src==='text'&&sug.__mapCalc)src='calc';
       }
       if(v!=null&&src==='text'&&PLAN_CONV[cr.field]&&PLAN_CONV[cr.field][cr.unit]){
         v=Math.round(v*PLAN_CONV[cr.field][cr.unit]*100)/100;src='text_conv';
       }
       var st=(v==null)?'na':(planCmp(v,cr.op,cr.value)?'ok':'no');
       if(st==='ok')matched++;
-      rows.push({cr:cr,state:st,val:v,src:src,target:isTarget,note:note});
+      rows.push({cr:cr,state:st,val:v,src:src,target:isTarget,note:note,sug:sug});
     });
     out.push({pid:pid,pr:pr,rows:rows,matched:matched,total:total,numeric:numeric});
   });
@@ -1979,7 +2020,7 @@ function renderPlanInputs(p,sug){
       var ph=(sug&&sug[f]!=null)?String(sug[f]):'';
       h+='<div class="plf"><label>'+esc(planLabel(f))+(u?' <span>('+esc(u)+')</span>':'')+'</label>'+
         '<input data-pf="'+esc(f)+'" inputmode="decimal" value="'+esc(val)+'" placeholder="'+esc(ph)+'">'+
-        ((!val&&ph)?'<div class="plsrc">من النص</div>':'')+'</div>';
+        ((!val&&ph)?'<div class="plsrc">'+(f==='map'&&sug&&sug.__mapCalc?'محسوبة من الضغط':'من النص')+'</div>':'')+'</div>';
     });
     h+='</div></div>';
   });
@@ -1988,7 +2029,12 @@ function renderPlanInputs(p,sug){
 function planMeta(r){
   var bits=[];
   if(r.state==='na'){bits.push(r.note||'مش متاح');}
-  else if(r.val!=null){bits.push('قيمتك: '+fmtn(r.val,2)+(r.cr.unit?(' '+r.cr.unit):'')+(r.src==='text'?' (من النص)':(r.src==='text_conv'?' (من النص ×1000)':(r.src==='creat'?' (من قراءتين)':''))));}
+  else if(r.val!=null){
+    var how=r.src==='text'?' (من النص)':(r.src==='text_conv'?' (من النص ×1000)':(r.src==='creat'?' (من قراءتين)':''));
+    if(r.src==='calc'&&r.sug&&r.sug.__mapCalc)how=' (محسوبة من الضغط: ('+r.sug.__mapCalc.sbp+'+2×'+r.sug.__mapCalc.dbp+')/3)';
+    else if(r.src==='calc')how=' (محسوبة)';
+    bits.push('قيمتك: '+fmtn(r.val,2)+(r.cr.unit?(' '+r.cr.unit):'')+how);
+  }
   bits.push('صفحة '+r.cr.page);
   return bits.join(' · ');
 }
@@ -2160,7 +2206,7 @@ function openWhatIf(opts){
     var adm=adminEntries(drug);
     if(adm.length){
       h+='<div class="dsec"><div class="lbl">الإعطاء والتخفيف — من كارت الدوا</div>'+
-         adm.map(function(a){return '<div class="wxitem" dir="ltr" style="text-align:left">'+esc(a)+'</div>';}).join('')+
+         doseListHtml(adm)+
          '<div class="pp">صفحة '+esc(String(drug.page))+'</div></div>';
     }else{
       h+='<div class="dsec"><div class="lbl">الإعطاء والتخفيف</div><div class="wxitem" style="color:#98a2b3">مفيش سطر إعطاء/تخفيف في كارت الدوا.</div></div>';
@@ -2170,7 +2216,7 @@ function openWhatIf(opts){
     var extraDoses=(drug.doses||[]).filter(function(d){return !admSet[String(d).trim()];});
     if(extraDoses.length){
       h+='<div class="dsec"><div class="lbl">الجرعة من الكارت</div>'+
-         extraDoses.map(function(d){return '<div class="wxitem" dir="ltr" style="text-align:left">'+esc(d)+'</div>';}).join('')+
+         doseListHtml(extraDoses)+
          '<div class="pp">صفحة '+esc(String(drug.page))+'</div></div>';
     }
   }

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3b36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="العناية">
+<title>العناية — مسدج المريض</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M18 34h8l4-10 6 20 5-12h6' stroke='white' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{background:#e9edf2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;color:#0f1b2d;font-size:15px;line-height:1.5}
+#app{max-width:480px;margin:0 auto;height:100vh;height:100dvh;background:#f7f9fb;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 24px rgba(16,24,40,.08)}
+header{position:sticky;top:0;z-index:20;background:#0b3b36;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header .logo{width:32px;height:32px;border-radius:9px;background:#0f766e;display:flex;align-items:center;justify-content:center;flex:none}
+header .logo svg{width:20px;height:20px}
+header h1{font-size:17px;margin:0;font-weight:700}
+header .sub{font-size:11.5px;color:#a7c9c3;margin-top:1px}
+header .spacer{flex:1}
+.hbtn{background:rgba(255,255,255,.12);border:0;color:#fff;width:36px;height:36px;border-radius:10px;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 0}
+.view{display:none}
+.view.on{display:flex;flex-direction:column;min-height:100%}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+h2{font-size:19px;margin:0;font-weight:700}
+.count{font-size:12.5px;color:#667085;background:#fff;border:1px solid #e4e8ee;border-radius:999px;padding:3px 10px}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid #dfe4ea;background:#fff;font-size:16px;font-family:inherit;margin-bottom:12px}
+.search::placeholder{color:#98a2b3}
+.card{background:#fff;border:1px solid #e6ebf1;border-radius:14px;padding:13px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card .top{display:flex;align-items:flex-start;gap:8px}
+.card .who{flex:1;min-width:0}
+.card .nm{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta{font-size:12.5px;color:#667085;margin-top:2px;direction:ltr;text-align:right;unicode-bidi:isolate}
+.card .dx{font-size:13px;color:#344054;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;unicode-bidi:plaintext;text-align:right}
+.chip{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;flex:none}
+.chip.ok{background:#dcfae6;color:#067647}
+.chip.warn{background:#fef0c7;color:#93370d}
+.chip.miss{background:#fee4e2;color:#b42318}
+.chip.bed{background:#eef4ff;color:#3538cd;font-weight:600}
+.card .acts{display:flex;gap:8px;margin-top:11px;padding-top:11px;border-top:1px solid #f0f2f5}
+.btn{font-family:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:9px 12px;border:1px solid #d0d7de;background:#fff;color:#0f1b2d;cursor:pointer}
+.btn.primary{background:#0f766e;border-color:#0f766e;color:#fff}
+.btn.danger{color:#b42318;border-color:#f5c2bd;background:#fff}
+.btn.big{width:100%;padding:15px;font-size:16.5px;border-radius:13px}
+.btn.ghost{background:transparent;border-color:#cfd8e3}
+.empty{text-align:center;color:#667085;font-size:14px;padding:36px 20px}
+.empty b{display:block;color:#0f1b2d;font-size:16px;margin-bottom:6px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:#475467;font-weight:600;margin-bottom:6px}
+.field input,.field textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #d6dde6;background:#fff;font-size:16px;font-family:inherit;color:#0f1b2d}
+.field textarea{resize:vertical;min-height:64px;line-height:1.45}
+.field input:focus,.field textarea:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.13)}
+.field .hint{font-size:11.5px;color:#98a2b3;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sect{font-size:12.5px;font-weight:700;color:#0f766e;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid #e4e8ee;letter-spacing:.2px}
+.sect:first-child{margin-top:4px}
+.mx-row{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-bottom:8px;align-items:center}
+.mx-in{width:100%;padding:11px 12px;border-radius:11px;border:1px solid #d6dde6;background:#fff;font-size:15px;font-family:inherit}
+.mx-flag{width:38px;height:38px;border-radius:10px;border:1px solid #d6dde6;background:#fff;font-size:16px;font-weight:700;color:#98a2b3;cursor:pointer;flex:none}
+.mx-flag.on{background:#b42318;border-color:#b42318;color:#fff}
+.mx-del{width:38px;height:38px;border-radius:10px;border:1px solid #eef0f3;background:#fff;color:#98a2b3;font-size:20px;cursor:pointer;flex:none}
+.addline{width:100%;padding:11px;border-radius:11px;border:1px dashed #b8c2cf;background:#fff;color:#0f766e;font-weight:600;font-family:inherit;font-size:14px;cursor:pointer}
+.warnbox{background:#fffaeb;border:1px solid #fedf89;color:#93370d;border-radius:12px;padding:12px 13px;font-size:13.5px;margin-bottom:12px}
+.warnbox b{display:block;margin-bottom:5px;font-size:13.5px}
+.warnbox ul{margin:6px 0 0;padding-inline-start:18px}
+.warnbox li{margin-bottom:3px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;direction:ltr;text-align:left;word-break:break-word}
+.okbox{background:#ecfdf3;border:1px solid #abefc6;color:#067647;border-radius:12px;padding:11px 13px;font-size:13.5px;margin-bottom:12px}
+pre.msg{background:#fff;border:1px solid #e6ebf1;border-radius:14px;padding:14px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.62;direction:ltr;text-align:left;margin:0 0 12px;color:#101828}
+.meta{font-size:12px;color:#98a2b3;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px}
+.bar{position:sticky;bottom:0;margin:auto -16px 0;background:rgba(247,249,251,.97);backdrop-filter:blur(8px);border-top:1px solid #e4e8ee;padding:11px 16px calc(11px + env(safe-area-inset-bottom));display:flex;gap:9px;z-index:30}
+.bar .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(12px);background:#0f1b2d;color:#fff;font-size:14px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:60;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:12px;color:#667085;line-height:1.5;margin:10px 0 16px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><svg viewBox="0 0 64 64" fill="none"><path d="M18 34h8l4-10 6 20 5-12h6" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div>
+      <h1>العناية</h1>
+      <div class="sub">مسدج المريض — يشتغل على الموبايل بدون نت</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="hbtn" id="btnBack" hidden aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  </header>
+
+  <main>
+    <!-- ============ الشفت ============ -->
+    <section class="view on" id="view-list">
+      <div class="row-between">
+        <h2>الشفت</h2>
+        <span class="count" id="count">0 مريض</span>
+      </div>
+      <input class="search" id="search" placeholder="دوّر بالاسم أو رقم الملف أو السرير" autocomplete="off">
+      <div class="note" style="margin:0 0 12px">البيانات بتتخزن على الموبايل نفسه بس. مفيش سيرفر ومفيش نت.</div>
+      <div id="cards"></div>
+      <div class="empty" id="empty" hidden>
+        <b>مفيش مرضى لسه</b>
+        اضغط "مريض جديد" واكتب البيانات، وهيطلعلك المسدج جاهز للنسخ.
+      </div>
+      <div class="bar">
+        <button class="btn primary big" id="btnNew">+ مريض جديد</button>
+      </div>
+    </section>
+
+    <!-- ============ فورم المريض ============ -->
+    <section class="view" id="view-form">
+      <div class="row-between">
+        <h2 id="formTitle">مريض جديد</h2>
+        <span class="count" id="formState">مسودة</span>
+      </div>
+
+      <div class="sect">بيانات المريض</div>
+      <div class="field">
+        <label for="f-name">الاسم</label>
+        <input id="f-name" placeholder="Name" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-pid">رقم الملف / ID</label>
+        <input id="f-pid" placeholder="ID" autocomplete="off" dir="ltr" style="text-align:left">
+      </div>
+      <div class="field">
+        <label for="f-location">المكان / السرير</label>
+        <input id="f-location" placeholder="مثال: ملاحظة سرير 3">
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="f-age">السن</label>
+          <input id="f-age" placeholder="69" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="f-sex">النوع</label>
+          <select id="f-sex" style="width:100%;padding:12px;border-radius:12px;border:1px solid #d6dde6;font-size:16px;font-family:inherit;background:#fff">
+            <option value="">—</option>
+            <option value="M">ذكر (M)</option>
+            <option value="F">أنثى (F)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sect">التشخيص والتاريخ</div>
+      <div class="field">
+        <label for="f-dx">التشخيص (Dx)</label>
+        <textarea id="f-dx" placeholder="Cardiogenic pulmonary edema"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-pmh">التاريخ المرضي (PMH)</label>
+        <textarea id="f-pmh" placeholder="DM | HTN | IHD"></textarea>
+      </div>
+
+      <div class="sect">الشكوى والفحص</div>
+      <div class="field">
+        <label for="f-co">الشكوى (C/O)</label>
+        <textarea id="f-co" placeholder="dyspnea, tachypnea, desaturation"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-oe">الفحص (O/E)</label>
+        <textarea id="f-oe" placeholder="O2 sat 85% on RA, DCL 8/15"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-course">المسار (Course)</label>
+        <textarea id="f-course" placeholder="shocked, BP 80/50"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-support">الدعم / التنفس (Support)</label>
+        <textarea id="f-support" placeholder="intubated, mechanically ventilated, sedated"></textarea>
+      </div>
+
+      <div class="sect">التحاليل والأشعة</div>
+      <div class="field">
+        <label for="f-abg">ABG</label>
+        <textarea id="f-abg" placeholder="pH 7.11 | PaCO2 39 | HCO3 12.4" dir="ltr" style="text-align:left"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-labs">Labs</label>
+        <textarea id="f-labs" placeholder="Hb 10 | WBC 36 | PLT 187 | Urea 89 | Creat 1.7" dir="ltr" style="text-align:left"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-imaging">Imaging</label>
+        <textarea id="f-imaging" placeholder="CT chest: bilateral consolidation"></textarea>
+      </div>
+
+      <div class="sect">الخطة</div>
+      <div class="field">
+        <label>الأدوية (Mx) — سطر لكل دوا</label>
+        <div id="mxRows"></div>
+        <button class="addline" id="btnAddMx" type="button">+ ضيف دوا</button>
+        <div class="hint">لو سطر مش واضح، دوس "؟" جنبه. التطبيق مبيصححش ومبيخمنش، وبينبهك عليه قبل النسخ.</div>
+      </div>
+      <div class="field">
+        <label for="f-planned">المطلوب / Planned</label>
+        <textarea id="f-planned" placeholder="CT brain, Doppler left leg, vascular consult"></textarea>
+      </div>
+
+      <div class="bar">
+        <button class="btn ghost" id="btnSave" style="flex:0 0 34%">حفظ</button>
+        <button class="btn primary" id="btnBuild">اعرض المسدج</button>
+      </div>
+    </section>
+
+    <!-- ============ المسدج ============ -->
+    <section class="view" id="view-preview">
+      <div class="row-between">
+        <h2>المسدج</h2>
+        <span class="count" id="pvName">—</span>
+      </div>
+      <div class="warnbox" id="pvWarn" hidden></div>
+      <div class="okbox" id="pvOk" hidden>كل السطور واضحة. راجع المسدج وانسخه.</div>
+      <div class="meta">
+        <span id="pvLines">0 سطر</span>
+        <span id="pvTime"></span>
+      </div>
+      <pre class="msg" id="pvMsg" dir="ltr"></pre>
+      <div class="note">التطبيق مش بيبعت حاجة لوحده. إنت اللي بتنسخ وتبعته في الجروب.</div>
+      <div class="bar">
+        <button class="btn ghost" id="btnEdit" style="flex:0 0 34%">تعديل</button>
+        <button class="btn primary" id="btnCopy">انسخ المسدج</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+var KEY='icu_app_v1';
+var state={patients:[]};
+try{var raw=localStorage.getItem(KEY);if(raw){var parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.patients))state=parsed;}}catch(e){}
+function $(id){return document.getElementById(id);}
+function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch(e){toast('مش قادر يحفظ على الموبايل');return false;}}
+var toastTimer=null;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('on');},1900);}
+
+var currentId=null;
+
+/* ---------- navigation ---------- */
+function show(v){
+  ['list','form','preview'].forEach(function(k){$('view-'+k).classList.toggle('on',k===v);});
+  $('btnBack').hidden=(v==='list');
+  document.querySelector('main').scrollTop=0;
+}
+$('btnBack').addEventListener('click',function(){
+  var open=$('view-preview').classList.contains('on')?'preview':($('view-form').classList.contains('on')?'form':'list');
+  if(open==='preview'){openForm(currentId);}
+  else if(open==='form'){renderList();show('list');}
+  else{show('list');}
+});
+
+/* ---------- patient model ---------- */
+function emptyPatient(){
+  return {id:null,name:'',pid:'',location:'',age:'',sex:'',dx:'',pmh:'',co:'',oe:'',course:'',support:'',abg:'',labs:'',imaging:'',mx:[{t:'',u:false}],planned:'',updatedAt:0};
+}
+function getPatient(id){for(var i=0;i<state.patients.length;i++){if(state.patients[i].id===id)return state.patients[i];}return null;}
+function unclearCount(p){var n=0;(p.mx||[]).forEach(function(m){if(m.u&&m.t&&m.t.trim())n++;});return n;}
+function statusOf(p){
+  if(unclearCount(p)>0)return {cls:'warn',txt:'فيه سطر غير واضح'};
+  if(!(p.name||'').trim()||!(p.pid||'').trim()||!(p.dx||'').trim())return {cls:'miss',txt:'ناقص'};
+  return {cls:'ok',txt:'جاهز'};
+}
+
+/* ---------- list ---------- */
+function renderList(){
+  var q=($('search').value||'').trim().toLowerCase();
+  var arr=state.patients.slice().sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
+  if(q){arr=arr.filter(function(p){return [p.name,p.pid,p.location,p.dx].join(' ').toLowerCase().indexOf(q)>-1;});}
+  var box=$('cards');box.innerHTML='';
+  arr.forEach(function(p){
+    var st=statusOf(p);
+    var meta=[];
+    if(p.pid)meta.push(p.pid);
+    if(p.age)meta.push(p.age+'y');
+    if(p.sex)meta.push(p.sex);
+    var d=document.createElement('div');
+    d.className='card';
+    d.innerHTML='<div class="top"><div class="who"><div class="nm">'+esc(p.name||'بدون اسم')+'</div>'+
+      '<div class="meta">'+esc(meta.join(' · ')||'—')+'</div></div>'+
+      (p.location?'<span class="chip bed">'+esc(p.location)+'</span>':'')+
+      '<span class="chip '+st.cls+'">'+st.txt+'</span></div>'+
+      (p.dx?'<div class="dx">'+esc(p.dx)+'</div>':'')+
+      '<div class="acts"><button class="btn primary" data-act="msg">المسدج</button>'+
+      '<button class="btn" data-act="edit">تعديل</button>'+
+      '<button class="btn danger" data-act="del">حذف</button></div>';
+    d.addEventListener('click',function(ev){
+      var b=ev.target.closest('[data-act]');if(!b)return;
+      var act=b.getAttribute('data-act');
+      if(act==='edit')openForm(p.id);
+      else if(act==='msg')openPreview(p.id);
+      else if(act==='del'){
+        if(confirm('تحذف '+(p.name||'المريض')+'؟ البيانات هتتشال من الموبايل.')){
+          state.patients=state.patients.filter(function(x){return x.id!==p.id;});persist();renderList();toast('اتحذف');
+        }
+      }
+    });
+    box.appendChild(d);
+  });
+  $('count').textContent=state.patients.length+' مريض';
+  $('empty').hidden=state.patients.length>0;
+}
+$('search').addEventListener('input',renderList);
+
+/* ---------- form ---------- */
+var FIELDS=['name','pid','location','age','sex','dx','pmh','co','oe','course','support','abg','labs','imaging','planned'];
+function fillForm(p){
+  FIELDS.forEach(function(k){var el=$('f-'+k);if(el)el.value=p[k]||'';});
+  renderMx(p.mx&&p.mx.length?p.mx:[{t:'',u:false}]);
+  $('formTitle').textContent=p.id?'تعديل بيانات':'مريض جديد';
+  $('formState').textContent=(p.name||'').trim()||'مسودة';
+}
+function openForm(id){
+  var p=id?getPatient(id):null;
+  if(!p)p=emptyPatient();
+  currentId=p.id||null;
+  fillForm(p);
+  show('form');
+  if(!p.id)setTimeout(function(){$('f-name').focus();},120);
+}
+function readForm(){
+  var p=currentId?getPatient(currentId):null;
+  if(!p){p=emptyPatient();}
+  FIELDS.forEach(function(k){p[k]=($('f-'+k).value||'').trim();});
+  p.mx=readMx();
+  p.updatedAt=Date.now();
+  return p;
+}
+function renderMx(list){
+  var box=$('mxRows');box.innerHTML='';
+  (list||[]).forEach(function(m){addMxRow(m.t||'',!!m.u);});
+  if(!box.children.length)addMxRow('',false);
+}
+function addMxRow(t,u){
+  var row=document.createElement('div');row.className='mx-row';
+  row.innerHTML='<input class="mx-in" placeholder="Lasix 40/8 → infusion 5 ml/hr" dir="ltr" style="text-align:left">'+
+    '<button class="mx-flag" type="button" title="السطر ده مش واضح" aria-pressed="false">؟</button>'+
+    '<button class="mx-del" type="button" title="امسح السطر">×</button>';
+  var inp=row.querySelector('.mx-in');inp.value=t||'';
+  var flag=row.querySelector('.mx-flag');
+  if(u){flag.classList.add('on');flag.setAttribute('aria-pressed','true');}
+  $('mxRows').appendChild(row);
+  return inp;
+}
+function readMx(){
+  var out=[];
+  Array.prototype.forEach.call($('mxRows').children,function(row){
+    var inp=row.querySelector('.mx-in');var f=row.querySelector('.mx-flag');
+    var t=(inp.value||'').trim();
+    if(t)out.push({t:t,u:f.classList.contains('on')});
+  });
+  return out;
+}
+$('mxRows').addEventListener('click',function(ev){
+  var t=ev.target;
+  if(t.classList.contains('mx-flag')){
+    var on=t.classList.toggle('on');
+    t.setAttribute('aria-pressed',on?'true':'false');
+  }else if(t.classList.contains('mx-del')){
+    var row=t.parentNode;
+    if($('mxRows').children.length>1){row.parentNode.removeChild(row);}
+    else{row.querySelector('.mx-in').value='';t.classList.remove('on');}
+  }
+});
+$('mxRows').addEventListener('keydown',function(ev){
+  if(ev.key==='Enter'&&ev.target.classList.contains('mx-in')){ev.preventDefault();addMxRow('',false).focus();}
+});
+$('btnAddMx').addEventListener('click',function(){addMxRow('',false).focus();});
+
+function commit(goPreview){
+  var p=readForm();
+  var blank=!p.name&&!p.pid&&!p.dx&&!p.mx.length&&!p.co&&!p.oe&&!p.labs&&!p.abg&&!p.pmh&&!p.planned&&!p.imaging;
+  if(blank){toast('اكتب بيانات المريض الأول');return null;}
+  if(!p.id){p.id=uid();state.patients.push(p);}
+  if(!persist())return null;
+  currentId=p.id;
+  $('formState').textContent=p.name||'مسودة';
+  if(goPreview){openPreview(p.id);}else{renderList();show('list');toast('اتحفظ');}
+  return p;
+}
+$('btnSave').addEventListener('click',function(){commit(false);});
+$('btnBuild').addEventListener('click',function(){commit(true);});
+$('btnNew').addEventListener('click',function(){openForm(null);});
+
+/* ---------- message ---------- */
+function buildMessage(p){
+  var L=[];
+  function add(k,v){v=(v||'').trim();if(v)L.push(k+': '+v);}
+  add('Name',p.name);add('ID',p.pid);add('Location',p.location);
+  var age=(p.age||'').trim();
+  if(age)age=age+' y';
+  if(p.sex)age=age?age+', '+p.sex:p.sex;
+  add('Age',age);
+  add('Dx',p.dx);add('PMH',p.pmh);add('C/O',p.co);add('O/E',p.oe);
+  add('Course',p.course);add('Support',p.support);
+  add('ABG',p.abg);add('Labs',p.labs);add('Imaging',p.imaging);
+  var mx=(p.mx||[]).map(function(m){return (m.t||'').trim();}).filter(Boolean).join(' | ');
+  add('Mx',mx);add('Planned',p.planned);
+  return L.join('\n');
+}
+function openPreview(id){
+  var p=getPatient(id);if(!p)return;
+  currentId=id;
+  var msg=buildMessage(p);
+  $('pvName').textContent=p.name||'بدون اسم';
+  $('pvMsg').textContent=msg||'—';
+  $('pvLines').textContent=msg?msg.split('\n').length+' سطر':'0 سطر';
+  var d=new Date(p.updatedAt||Date.now());
+  $('pvTime').textContent=d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+  var unc=(p.mx||[]).filter(function(m){return m.u&&(m.t||'').trim();});
+  var w=$('pvWarn'),ok=$('pvOk');
+  if(unc.length){
+    var html='<b>'+unc.length+' سطر دوا لسه مش واضح — راجعهم قبل ما تنسخ</b><ul>';
+    unc.forEach(function(m){html+='<li>'+esc(m.t)+'</li>';});
+    html+='</ul><div style="margin-top:7px">السطور دي مكتوبة زي ما هي. التطبيق مصححش ولا كمّل حاجة لوحده.</div>';
+    w.innerHTML=html;w.hidden=false;ok.hidden=true;
+  }else{w.hidden=true;ok.hidden=false;}
+  show('preview');
+}
+$('btnEdit').addEventListener('click',function(){if(currentId)openForm(currentId);});
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(t).then(function(){return true;}).catch(function(){return legacyCopy(t);});
+  }
+  return Promise.resolve(legacyCopy(t));
+}
+function legacyCopy(t){
+  var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');
+  ta.style.position='fixed';ta.style.top='0';ta.style.left='0';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);
+  var ok=false;try{ok=document.execCommand('copy');}catch(e){ok=false;}
+  document.body.removeChild(ta);return ok;
+}
+$('btnCopy').addEventListener('click',function(){
+  var t=$('pvMsg').textContent;
+  if(!t||t==='—'){toast('مفيش مسدج');return;}
+  copyText(t).then(function(ok){toast(ok?'اتنسخ ✓':'مقدرتش أنسخ، اضغط مطول على المسدج وانسخه');});
+});
+
+/* ---------- init ---------- */
+renderList();
+show('list');
+})();
+</script>
+</body>
+</html>

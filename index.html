@@ -1048,10 +1048,10 @@ function secBlock(title,items,numbered){
     h+='<div class="pitem">';
     if(numbered){
       h+='<div style="display:flex;gap:8px;align-items:flex-start"><div class="pnum">'+(i+1)+'</div>'+
-         '<div style="flex:1;min-width:0"><div class="pt" style="margin:0">'+richText(it.ar||'')+'</div>'+
+         '<div style="flex:1;min-width:0"><div class="pt" style="margin:0">'+richText(it.ar||'')+'</div>'+truncBadge(it.ar||'')+
          '<div class="pfoot2">'+srcTag(it.src)+'<span class="ppage">'+esc(pageTxt(it.page))+'</span></div></div></div>';
     }else{
-      h+='<div class="pt" style="margin:0">'+richText(it.ar||'')+'</div>'+
+      h+='<div class="pt" style="margin:0">'+richText(it.ar||'')+'</div>'+truncBadge(it.ar||'')+
          '<div class="pfoot2">'+srcTag(it.src)+'<span class="ppage">'+esc(pageTxt(it.page))+'</span></div>';
     }
     h+='</div>';
@@ -1076,7 +1076,7 @@ function openProtocol(pr){
      '<div class="note" style="margin:0 0 8px">دوس + عشان السطر ينزل في Mx المريض. السطور اللي مكتوب عليها إن الجرعة مش موثّقة مش عليها +.</div>';
   (pr.drug_lines||[]).forEach(function(d,i){
     h+='<div class="pitem pdrug"><div class="pdn">'+esc(d.drug||'')+'</div>'+
-      '<div class="pdose">'+esc(d.line||'')+'</div>'+
+      '<div class="pdose">'+esc(d.line||'')+truncBadge(d.line||'')+'</div>'+
       (d.note_ar?'<div class="pnote">'+richText(d.note_ar)+'</div>':'')+
       '<div class="pfoot">'+srcTag(d.dose_source)+
       '<span class="ppage">'+esc([(d.handbook_page?'هاندبوك ص '+d.handbook_page:''),(d.book_page?'Marino ص '+d.book_page:'')].filter(Boolean).join(' · '))+'</span>'+
@@ -1204,7 +1204,7 @@ function openTopic(t){
     '<div class="alias" dir="ltr" style="text-align:right">'+esc(t.title||'')+'</div>';
   if((t.summary||'').trim()){
     h+='<div class="psec"><div class="phead"><div class="sect" style="margin:0;border:0;padding:0;flex:1">ملخص</div></div>'+
-       '<div class="pitem"><div class="pt" dir="ltr" style="margin:0;text-align:left">'+esc(t.summary)+'</div></div></div>';
+       '<div class="pitem"><div class="pt" dir="ltr" style="margin:0;text-align:left">'+esc(t.summary)+'</div>'+truncBadge(t.summary)+'</div></div>';
   }
   if(revPts(t)){
     h+='<div class="psec"><div class="phead"><div class="sect" style="margin:0;border:0;padding:0;flex:1">نقط أساسية</div></div>';
@@ -1212,7 +1212,7 @@ function openTopic(t){
       var txt=(k&&typeof k==='object')?(k.text||''):String(k||'');
       var pg=(k&&typeof k==='object')?k.page:'';
       h+='<div class="pitem"><div style="display:flex;gap:8px;align-items:flex-start"><div class="pnum">'+(i+1)+'</div>'+
-         '<div style="flex:1;min-width:0"><div class="pt" dir="ltr" style="margin:0;text-align:left">'+esc(txt)+'</div>'+
+         '<div style="flex:1;min-width:0"><div class="pt" dir="ltr" style="margin:0;text-align:left">'+esc(txt)+'</div>'+truncBadge(txt)+
          (pg?'<div class="pfoot2"><span class="ppage">صفحة '+esc(pg)+'</span></div>':'')+
          '</div></div></div>';
     });
@@ -1638,8 +1638,12 @@ function isTruncatedLine(t){
   if(!s)return false;
   if(/[\s,;(\-\u2013\u2014]$/.test(s))return true;
   if(/\b(then|and|or|with|of|to|in|at)\s*$/i.test(s))return true;
-  if(/^[a-z]/.test(s)&&!/^(e\.g\.|i\.e\.)/i.test(s))return true;
+  if(!/[\u0600-\u06FF]/.test(s)&&/^[a-z]/.test(s)&&!/^(e\.g\.|i\.e\.)/i.test(s))return true;
+  if(/(\sثم|\sأو|\sو|\sمع|\sمن|\sإلى|\sفي|\sعلى|\sعن)\s*$/.test(s))return true;
   return false;
+}
+function truncBadge(t){
+  return isTruncatedLine(t)?('<span class="dlq">؟</span><div class="dl-note">السطر مقطوع في المصدر — مش معروض كامل، والتطبيق مش بيكمّله.</div>'):'';
 }
 function doseListHtml(lines){
   var h='<div class="dl">';
